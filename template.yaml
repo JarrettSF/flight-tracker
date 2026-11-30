@@ -1,0 +1,83 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: Chi-Town Flight Tracker - Serverless Infrastructure
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 30
+    MemorySize: 512
+
+Resources:
+
+  # DynamoDB table for current aircraft positions
+  AircraftTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: flight-tracker-aircraft
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: icao24
+          AttributeType: S
+      KeySchema:
+        - AttributeName: icao24
+          KeyType: HASH
+
+
+  # Lambda function that retrieves and stores aircraft data
+  IngestionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src.ingestion.lambda_handler
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref AircraftTable
+      Environment:
+        Variables:
+          AIRCRAFT_TABLE: !Ref AircraftTable
+      Events:
+        AircraftRefresh:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(2 minute)
+            FlexibleTimeWindow:
+              Mode: "OFF"
+            State: ENABLED
+            Description: Refresh Chicago aircraft data every minute
+
+
+  # Lambda function that serves aircraft data through FastAPI
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src.main.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AircraftTable
+      Environment:
+        Variables:
+          AIRCRAFT_TABLE: !Ref AircraftTable
+      Events:
+        AircraftApi:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+        RootApi:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: ANY
+
+
+
+
+Outputs:
+  AircraftTableName:
+    Description: DynamoDB table name
+    Value: !Ref AircraftTable
