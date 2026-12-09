@@ -25,7 +25,8 @@ My Contributions:
 - Implemented responsive layouts
 - Developed interactive user-facing features
 - Organized component structure for maintainability
+- Code as Infrastructure SAM
 
 **Project Development Note**
 
-This AI-assisted project is a work in progress. As I continue developing it, I'm also building an independent energy monitoring application to apply and reinforce the foundational concepts used here. My goal is to use the experience gained from both projects to develop a more complete application, with a stronger emphasis on data visualization, usability, and overall user experience.
+This AI-assisted project is a work in progress. As I continue developing it, I'm also building other applications to apply and reinforce the foundational concepts used here. Future projects will emphasize user attention attraction, gentle guidance within the user interface and animations that take advantage of the latest techniques associated with digitally designing for human cognition.
