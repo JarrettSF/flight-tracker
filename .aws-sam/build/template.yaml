@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Chi-Town Flight Tracker - Serverless Infrastructure
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 30
+    MemorySize: 512
+  HttpApi:
+    CorsConfiguration:
+      AllowOrigins:
+      - https://main.dhhavb74v616w.amplifyapp.com
+      AllowMethods:
+      - GET
+      - OPTIONS
+      AllowHeaders:
+      - content-type
+Resources:
+  AircraftTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: flight-tracker-aircraft
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: icao24
+        AttributeType: S
+      KeySchema:
+      - AttributeName: icao24
+        KeyType: HASH
+  IngestionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: IngestionFunction
+      Handler: src.ingestion.lambda_handler
+      Policies:
+      - DynamoDBWritePolicy:
+          TableName:
+            Ref: AircraftTable
+      Environment:
+        Variables:
+          AIRCRAFT_TABLE:
+            Ref: AircraftTable
+      Events:
+        AircraftRefresh:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(3 minute)
+            FlexibleTimeWindow:
+              Mode: 'OFF'
+            State: ENABLED
+            Description: Refresh Chicago aircraft data every three minutes
+    Metadata:
+      SamResourceId: IngestionFunction
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ApiFunction
+      Handler: src.main.handler
+      Policies:
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: AircraftTable
+      Environment:
+        Variables:
+          AIRCRAFT_TABLE:
+            Ref: AircraftTable
+      Events:
+        AircraftApi:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+        RootApi:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: ANY
+    Metadata:
+      SamResourceId: ApiFunction
+Outputs:
+  AircraftTableName:
+    Description: DynamoDB table name
+    Value:
+      Ref: AircraftTable

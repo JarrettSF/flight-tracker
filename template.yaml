@@ -10,6 +10,16 @@ Globals:
     Timeout: 30
     MemorySize: 512
 
+  HttpApi:
+    CorsConfiguration:
+      AllowOrigins:
+        - https://main.dhhavb74v616w.amplifyapp.com
+      AllowMethods:
+        - GET
+        - OPTIONS
+      AllowHeaders:
+        - content-type
+
 Resources:
 
   # DynamoDB table for current aircraft positions
@@ -42,11 +52,11 @@ Resources:
         AircraftRefresh:
           Type: ScheduleV2
           Properties:
-            ScheduleExpression: rate(2 minute)
+            ScheduleExpression: rate(3 minute)
             FlexibleTimeWindow:
               Mode: "OFF"
             State: ENABLED
-            Description: Refresh Chicago aircraft data every minute
+            Description: Refresh Chicago aircraft data every three minutes
 
 
   # Lambda function that serves aircraft data through FastAPI

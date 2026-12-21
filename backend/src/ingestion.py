@@ -47,6 +47,7 @@ def lambda_handler(event, context):
             aircraft = {
                 "icao24": state["hex"],
                 "last_seen": snapshot_time,
+                "expires_at": snapshot_time + 86400,
                 "callsign": (
                     state.get("flight", "").strip() or None
                 ),

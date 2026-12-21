@@ -52,7 +52,7 @@ def get_aircraft():
 
         aircraft = [
             plane for plane in aircraft
-            if current_time - int(plane.get("last_seen", 0)) <= 120
+            if current_time - int(plane.get("last_seen", 0)) <= 300
         ]
 
         return {
